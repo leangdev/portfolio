@@ -1,0 +1,33 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Hero from "../components/Hero";
+import Projects from "../components/Projects";
+---
+
+<Layout>
+  <main>
+    <Hero client:load />
+
+    <section id="about">
+      <div class="container">
+        <h2>Sobre mí</h2>
+        <p class="muted" style="max-width: 60ch;">
+          Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+        </p>
+      </div>
+    </section>
+
+    <Projects client:visible />
+
+    <section id="contact">
+      <div class="container">
+        <h2>Contacto</h2>
+        <p class="muted">Lorem ipsum dolor sit amet: <a href="mailto:hola@example.com">hola@example.com</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container muted" style="padding: 2rem 0;">
+    © {new Date().getFullYear()} leangdev
+  </footer>
+</Layout>
