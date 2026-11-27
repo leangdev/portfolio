@@ -213,8 +213,8 @@ p {
 }
 
 .hero-main {
-  align-self: end;
-  padding: 4rem 0 3rem;
+  align-self: center;
+  padding: 2rem 0;
 }
 
 .hero-title {

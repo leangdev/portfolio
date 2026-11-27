@@ -123,7 +123,9 @@ export default function AsciiGraffiti({ className }: Props) {
       if (!img) return;
       const aspect = crop.h / crop.w;
       const narrow = W < 760;
-      logoH = Math.floor(rows * (narrow ? 0.36 : 0.56));
+      // alto máximo: que el molde (2 filas extra arriba y abajo) no pise el menú ni el pie del hero
+      const reserved = 240;
+      logoH = Math.floor(Math.min(rows * (narrow ? 0.36 : 0.56), narrow ? Infinity : (H - reserved) / LINE_H));
       logoW = Math.round((logoH / aspect) * (LINE_H / cw));
       const maxW = Math.floor(cols * (narrow ? 0.8 : 0.42));
       if (logoW > maxW) {
@@ -146,8 +148,8 @@ export default function AsciiGraffiti({ className }: Props) {
             for (let sx = 0; sx < S; sx++) if (isBlue(data, ((y * S + sy) * off.width + (x * S + sx)) * 4)) n++;
           if (n >= (S * S) / 2) mask[y * logoW + x] = 1;
         }
-      logoC = narrow ? Math.round((cols - logoW) / 2) : Math.round(cols * 0.72 - logoW / 2);
-      logoR = narrow ? Math.round(rows * 0.14) : Math.max(Math.round((rows - logoH) / 2) + 2, Math.round(rows * 0.26));
+      logoC = narrow ? Math.round((cols - logoW) / 2) : Math.round(cols * 0.66 - logoW / 2);
+      logoR = narrow ? Math.round(rows * 0.14) : Math.round((rows - logoH) / 2);
     };
 
     // ---------- Trazos ----------
