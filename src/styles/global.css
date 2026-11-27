@@ -232,8 +232,69 @@ p {
   margin: 0 0 2rem;
 }
 
-.hero-title span {
+/* Entrada del nombre: cada letra reserva su ancho y encima se ve un glifo ASCII */
+.hero-title .ch {
+  position: relative;
+  display: inline-block;
+}
+
+.hero-title .ch-final {
+  opacity: var(--reveal, 1);
+}
+
+.hero-title .ch-glyph {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 0.7em;
+  color: var(--accent);
+  opacity: 0;
+}
+
+.hero-title .ch.is-decoding .ch-glyph {
+  opacity: 1;
+}
+
+/* Descripción tipeada: el texto completo reserva el lugar, el tipeado va encima */
+.hero-text {
+  position: relative;
+}
+
+.hero-text .typed {
+  position: absolute;
+  inset: 0;
+  display: none;
+}
+
+.hero.is-typing .hero-text .typed {
   display: block;
+}
+
+.hero.is-typing .hero-text .ghost {
+  visibility: hidden;
+}
+
+.hero.is-typing .hero-text .typed::after {
+  content: "";
+  display: inline-block;
+  width: 0.55em;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -0.12em;
+  background: var(--accent);
+}
+
+/* Antes de hidratar: oculto lo que después se anima, para que no haya un destello */
+.hero-intro .hero-title,
+.hero-intro .hero-text,
+.hero-intro .hero-cta,
+.hero-intro .hero-top,
+.hero-intro .hero-bottom {
+  visibility: hidden;
 }
 
 .hero-text {

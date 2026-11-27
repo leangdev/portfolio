@@ -5,7 +5,8 @@ import AsciiGraffiti from "./AsciiGraffiti";
 
 gsap.registerPlugin(useGSAP);
 
-const NAME = ["leangdev"];
+const NAME = "leangdev";
+const DESCRIPTION = "Desarrollador Full Stack, freelancer y co-founder de Graph, consultora de software.";
 const GLYPHS = ".:-=+*#%@";
 
 function useLocalTime() {
@@ -26,38 +27,74 @@ export default function Hero() {
 
   useGSAP(
     () => {
+      const html = document.documentElement;
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (reduce) return;
+      if (reduce) {
+        html.classList.remove("hero-intro");
+        return;
+      }
 
-      // El nombre se "decodifica": cada letra pasa por glifos ASCII antes de fijarse
-      const words = gsap.utils.toArray<HTMLElement>(".hero-title span");
-      words.forEach((el, w) => {
-        const final = el.dataset.text ?? "";
-        const state = { p: 0 };
-        gsap.to(state, {
-          p: 1,
-          duration: 1.1,
-          delay: 0.25 + w * 0.2,
-          ease: "power2.out",
+      const letters = gsap.utils.toArray<HTMLElement>(".hero-title .ch");
+      const typed = root.current!.querySelector<HTMLElement>(".hero-text .typed")!;
+      const buttons = gsap.utils.toArray<HTMLElement>(".hero-cta .btn");
+
+      // Estados iniciales explícitos; recién ahí se saca la clase que ocultaba todo antes de hidratar
+      gsap.set(letters, { "--reveal": 0 });
+      gsap.set(buttons, { clipPath: "inset(0 100% 0 0)" });
+      gsap.set([".hero-bottom", ".hero-top"], { opacity: 0 });
+      typed.textContent = "";
+      root.current!.classList.add("is-typing");
+      html.classList.remove("hero-intro");
+
+      const tl = gsap.timeline();
+
+      // 1) Nombre: cada letra se decodifica por su cuenta, de izquierda a derecha
+      letters.forEach((el, i) => {
+        const glyph = el.querySelector<HTMLElement>(".ch-glyph")!;
+        const state = { t: 0 };
+        tl.to(
+          state,
+          {
+            t: 1,
+            duration: 0.38,
+            ease: "none",
+            onStart: () => el.classList.add("is-decoding"),
+            onUpdate: () => {
+              glyph.textContent = GLYPHS[(Math.random() * GLYPHS.length) | 0];
+            },
+            onComplete: () => {
+              el.classList.remove("is-decoding");
+              gsap.set(el, { "--reveal": 1 });
+            },
+          },
+          i * 0.06,
+        );
+      });
+
+      // 2) Descripción: se tipea con cursor
+      const type = { n: 0 };
+      tl.to(
+        type,
+        {
+          n: DESCRIPTION.length,
+          duration: 0.85,
+          ease: "none",
           onUpdate: () => {
-            const fixed = Math.floor(state.p * final.length);
-            el.textContent = final
-              .split("")
-              .map((ch, i) => (i < fixed ? ch : GLYPHS[(Math.random() * GLYPHS.length) | 0]))
-              .join("");
+            typed.textContent = DESCRIPTION.slice(0, Math.round(type.n));
           },
           onComplete: () => {
-            el.textContent = final;
+            // deja el cursor un momento y lo saca
+            gsap.delayedCall(0.45, () => root.current?.classList.remove("is-typing"));
           },
-        });
-      });
+        },
+        0.3,
+      );
 
-      gsap.from([".hero-text", ".hero-cta"], {
-        opacity: 0,
-        duration: 0.6,
-        delay: 1.1,
-        stagger: 0.1,
-      });
+      // 3) Botones: barrido de izquierda a derecha
+      tl.to(buttons, { clipPath: "inset(0 0% 0 0)", duration: 0.35, ease: "power3.out", stagger: 0.08 }, 0.9);
+
+      // 4) Menú y pie
+      tl.to([".hero-top", ".hero-bottom"], { opacity: 1, duration: 0.4 }, 1.0);
     },
     { scope: root },
   );
@@ -76,15 +113,20 @@ export default function Hero() {
         </header>
 
         <div className="hero-main">
-          <h1 className="hero-title" aria-label={NAME.join(" ")}>
-            {NAME.map((w) => (
-              <span key={w} data-text={w} aria-hidden="true">
-                {w}
+          <h1 className="hero-title" aria-label={NAME}>
+            {NAME.split("").map((ch, i) => (
+              <span key={i} className="ch" aria-hidden="true">
+                <span className="ch-final">{ch}</span>
+                <span className="ch-glyph" />
               </span>
             ))}
           </h1>
           <p className="hero-text muted">
-            Desarrollador Full Stack, freelancer y co-founder de Graph, consultora de software.
+            {/* el texto completo reserva el espacio; encima se tipea la versión animada */}
+            <span className="ghost">{DESCRIPTION}</span>
+            <span className="typed" aria-hidden="true">
+              {DESCRIPTION}
+            </span>
           </p>
           <div className="hero-cta">
             <a className="btn" href="#projects">Ver proyectos</a>
