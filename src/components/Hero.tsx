@@ -85,7 +85,7 @@ export default function Hero() {
             ))}
           </h1>
           <p className="hero-text muted">
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod.
+            Desarrollador Full Stack, freelancer y co-founder de Graph, consultora de software.
           </p>
           <div className="hero-cta">
             <a className="btn" href="#projects">Ver proyectos</a>
