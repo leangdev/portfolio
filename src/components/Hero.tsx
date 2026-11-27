@@ -68,7 +68,6 @@ export default function Hero() {
       <div className="hero-frame">
         <span className="reg" aria-hidden="true" />
         <header className="hero-top">
-          <a className="hero-mark" href="#">leangdev</a>
           <nav aria-label="Principal">
             <a href="#projects">Trabajo</a>
             <a href="#about">Sobre mí</a>

@@ -167,6 +167,13 @@ p {
   padding: 1.25rem clamp(1.25rem, 3vw, 2.5rem);
 }
 
+/* capa sólo para las cruces de abajo: fuera del flujo para no ocupar una fila de la grilla */
+.hero-frame > .reg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
 /* cruces de registro en las esquinas */
 .hero-frame::before,
 .hero-frame::after,
@@ -206,10 +213,8 @@ p {
   color: var(--text);
 }
 
-.hero-mark {
-  color: var(--text);
-  font-weight: 500;
-  text-decoration: none;
+.hero-top {
+  justify-content: flex-end;
 }
 
 .hero-main {
