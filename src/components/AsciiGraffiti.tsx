@@ -47,7 +47,6 @@ export default function AsciiGraffiti({ className }: Props) {
     const tok = (n: string, f: string) => css.getPropertyValue(n).trim() || f;
     const INK = tok("--ascii-ink", "#000");
     const ACCENT = tok("--ascii-accent", "#a400eb");
-    const GRID = tok("--ascii-grid", "#d6d6d6");
     const MUTED = tok("--muted", "#5c5c5c");
     const BG = tok("--bg", "#ffffff");
     const ALPHAS = [0.3, 0.5, 0.7, 0.88, 1];
@@ -559,12 +558,13 @@ export default function AsciiGraffiti({ className }: Props) {
       const X = (i: number) => (i % cols) * cw;
       const Y = (i: number) => ((i / cols) | 0) * LINE_H;
 
-      // grilla de fondo
-      ctx.fillStyle = GRID;
+      // La grilla de puntos es el fondo CSS de toda la página (mismo paso que estas celdas).
+      // Donde hay pintura o lata, se tapa el punto para que no se vea debajo.
+      ctx.fillStyle = BG;
       for (let r = 0; r < rows; r += 2)
         for (let c = 0; c < cols; c += 2) {
           const i = idx(c, r);
-          if (kind[i] === K_NONE && lb[i] < 0) ctx.fillText(".", c * cw, r * LINE_H);
+          if (kind[i] !== K_NONE || lb[i] >= 0) ctx.fillRect(c * cw + 1.5, r * LINE_H + 5.8, 3.7, 3.8);
         }
 
       // niebla

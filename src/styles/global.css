@@ -52,7 +52,11 @@ html {
 
 body {
   margin: 0;
-  background: var(--bg);
+  /* grilla de puntos de toda la página: mismo paso y posición que las celdas del ASCII del hero
+     (JetBrains Mono 11px: celda de 6.6 x 12 px, un punto cada 2 columnas y 2 filas) */
+  background-color: var(--bg);
+  background-image: radial-gradient(circle at 3.3px 7.7px, var(--ascii-grid) 0.95px, transparent 1.2px);
+  background-size: 13.2px 24px;
   color: var(--text);
   font-family: var(--font-mono);
   font-size: var(--step-0);
