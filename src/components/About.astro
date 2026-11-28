@@ -12,26 +12,42 @@ const ficha = [
   ["idiomas", "Español, inglés"],
 ];
 
+// cosas que podría estar haciendo ahora mismo (la fila "estado" de la ficha las va rotando)
+const estados = [
+  "compilando",
+  "leyendo logs",
+  "peleando con CSS",
+  "renombrando variables",
+  "haciendo deploy",
+  "cerrando pestañas",
+  "borrando console.log",
+];
+
 const servicios = [
   {
+    glifo: "[$]",
     titulo: "Sistemas de gestión",
-    texto: "Ventas, stock, clientes y reportes para el día a día de un comercio.",
+    texto: "Ventas, stock, clientes y reportes. Para que el Excel compartido descanse en paz.",
   },
   {
+    glifo: "<=>",
     titulo: "Integraciones",
-    texto: "Conecto sistemas que ya existen, como un ERP, para automatizar datos y reportes.",
+    texto: "Hago que sistemas que no se hablan, como un ERP, empiecen a pasarse datos solos.",
   },
   {
+    glifo: "[#]",
     titulo: "Portales y plataformas",
-    texto: "Accesos para clientes, socios o ciudadanos: pagos, inscripciones, entradas con QR y votaciones.",
+    texto: "Pagos, inscripciones, entradas con QR y votaciones para clientes, socios o ciudadanos. Sin filas.",
   },
   {
+    glifo: "www",
     titulo: "Sitios institucionales",
-    texto: "Webs y landings para asociaciones, empresas y organismos públicos.",
+    texto: "Webs y landings para asociaciones, empresas y organismos públicos. Que carguen rápido y se entiendan.",
   },
   {
+    glifo: ">_",
     titulo: "Infraestructura",
-    texto: "Servidores, contenedores, despliegues automáticos y monitoreo de lo que entrego.",
+    texto: "Servidores, contenedores, despliegues automáticos y monitoreo, para enterarme antes de que algo se caiga.",
   },
 ];
 
@@ -40,6 +56,18 @@ const stack = [
   ["Backend", ["Node.js", "Fastify", "Prisma", "PostgreSQL", "PHP", "WordPress"]],
   ["Infra", ["Docker", "nginx", "DigitalOcean"]],
 ] as const;
+
+// El stack son stickers pegados medio torcidos, como en la tapa de una notebook (siempre igual, semilla fija)
+let ss = 4242;
+const srand = () => ((ss = (ss * 1664525 + 1013904223) >>> 0) / 4294967296);
+const stickers = stack.map(([grupo, items]) => ({
+  grupo,
+  items: items.map((nombre) => ({
+    nombre,
+    rot: Math.round((srand() * 2 - 1) * 60) / 10, // entre -6 y 6 grados
+    tono: (["claro", "oscuro", "violeta"] as const)[Math.floor(srand() * 3)],
+  })),
+}));
 
 // Pasada de aerosol en ASCII debajo de cada subtítulo: niebla arriba, trazo denso y niebla abajo.
 // Las chorreaduras van aparte porque caen después de pintar.
@@ -77,12 +105,14 @@ const sprays = { hago: spray(30, 7), con: spray(26, 19) };
       <div>
         <h2 class="about-title" data-decode>Sobre mí</h2>
         <p class="about-lead">
-          Soy Leandro, desarrollador full stack. Hago software a medida para negocios e
-          instituciones, desde la base de datos hasta el servidor donde corre.
+          Soy Leandro, desarrollador full stack. Hago software a medida para negocios e instituciones, desde la
+          base de datos hasta el servidor donde corre. Y también lo que pasa en el medio cuando algo se rompe un
+          viernes a la tarde.
         </p>
         <p class="muted">
           Con graph, la consultora que cofundé, trabajamos para asociaciones, comercios y organismos públicos de
-          Uruguay y Ecuador. Me gusta que lo que hago se use todos los días y que sea fácil de mantener.
+          Uruguay y Ecuador. Me gusta que lo que hago se use todos los días y que nadie tenga que llamarme para
+          entenderlo.
         </p>
       </div>
 
@@ -96,6 +126,14 @@ const sprays = { hago: spray(30, 7), con: spray(26, 19) };
             </div>
           ))
         }
+        <div class="ficha-row">
+          <dt>estado</dt>
+          <span class="leader" aria-hidden="true" />
+          <dd class="estado" data-estados={JSON.stringify(estados)}>
+            <span class="estado-texto">{estados[0]}</span>
+            <span class="spinner" aria-hidden="true">|</span>
+          </dd>
+        </div>
       </dl>
     </div>
 
@@ -120,7 +158,12 @@ const sprays = { hago: spray(30, 7), con: spray(26, 19) };
         {
           servicios.map((s) => (
             <li>
-              <strong>{s.titulo}</strong>
+              <strong>
+                <span class="glifo" aria-hidden="true" data-glifo={s.glifo}>
+                  {s.glifo}
+                </span>
+                {s.titulo}
+              </strong>
               <span class="muted">{s.texto}</span>
             </li>
           ))
@@ -147,13 +190,15 @@ const sprays = { hago: spray(30, 7), con: spray(26, 19) };
       </div>
       <dl class="stack">
         {
-          stack.map(([grupo, items]) => (
+          stickers.map(({ grupo, items }) => (
             <div class="stack-row">
               <dt>{grupo}</dt>
               <dd>
                 <ul>
                   {items.map((it) => (
-                    <li>{it}</li>
+                    <li class={`sticker sticker-${it.tono}`} style={`--rot:${it.rot}deg`}>
+                      {it.nombre}
+                    </li>
                   ))}
                 </ul>
               </dd>
@@ -181,6 +226,53 @@ const sprays = { hago: spray(30, 7), con: spray(26, 19) };
       { threshold: 0.8 },
     );
     heads.forEach((el) => io.observe(el));
+  }
+
+  // Ficha: la fila "estado" va rotando entre cosas de todos los días, con un spinner ASCII
+  {
+    const dd = document.querySelector<HTMLElement>(".ficha .estado");
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (dd && !still) {
+      const estados: string[] = JSON.parse(dd.dataset.estados ?? "[]");
+      const texto = dd.querySelector<HTMLElement>(".estado-texto")!;
+      const spinner = dd.querySelector<HTMLElement>(".spinner")!;
+      const FRAMES = ["|", "/", "-", "\\"];
+      let f = 0;
+      let k = 0;
+      setInterval(() => {
+        f = (f + 1) % FRAMES.length;
+        spinner.textContent = FRAMES[f];
+      }, 120);
+      setInterval(() => {
+        k = (k + 1) % estados.length;
+        texto.textContent = estados[k];
+      }, 2600);
+    }
+  }
+
+  // Servicios: el glifo se desarma en caracteres al pasar el mouse y vuelve a armarse
+  {
+    const NOISE = ".:-=+*#%@";
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.querySelectorAll<HTMLElement>(".servicios li").forEach((li) => {
+      const g = li.querySelector<HTMLElement>(".glifo");
+      if (!g || still) return;
+      const final = g.dataset.glifo ?? "";
+      let raf = 0;
+      li.addEventListener("mouseenter", () => {
+        cancelAnimationFrame(raf);
+        const start = performance.now();
+        const tick = (now: number) => {
+          const t = now - start;
+          let out = "";
+          for (let i = 0; i < final.length; i++)
+            out += t > 180 + i * 70 ? final[i] : NOISE[(Math.random() * NOISE.length) | 0];
+          g.textContent = out;
+          if (t < 180 + final.length * 70) raf = requestAnimationFrame(tick);
+        };
+        raf = requestAnimationFrame(tick);
+      });
+    });
   }
 
   // El título se decodifica letra por letra (como el nombre del hero) cuando entra en pantalla
@@ -317,6 +409,14 @@ const sprays = { hago: spray(30, 7), con: spray(26, 19) };
     font-weight: 500;
   }
 
+  .estado .spinner {
+    display: inline-block;
+    width: 1ch;
+    margin-left: 0.4ch;
+    color: var(--accent);
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+  }
+
   /* Bloques: etiqueta a la izquierda, contenido a la derecha, separados por una línea */
   .about-block {
     display: grid;
@@ -397,6 +497,19 @@ const sprays = { hago: spray(30, 7), con: spray(26, 19) };
     font-weight: 500;
   }
 
+  .glifo {
+    display: inline-block;
+    min-width: 4ch;
+    color: var(--accent);
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-variant-ligatures: none; /* que "<=>" no se vuelva una flecha */
+    transition: transform 160ms ease;
+  }
+
+  .servicios li:hover .glifo {
+    transform: translateX(0.4ch);
+  }
+
   .stack {
     margin: 0;
   }
@@ -428,17 +541,40 @@ const sprays = { hago: spray(30, 7), con: spray(26, 19) };
     gap: 0.5rem;
   }
 
-  .stack li {
-    border: 1px solid var(--text);
-    padding: 0.2rem 0.6rem;
-    font-size: var(--step--1);
-    transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+  /* stickers: torcidos y de tres tonos; al pasar el mouse se enderezan y se levantan */
+  .stack ul {
+    gap: 0.65rem 0.5rem;
   }
 
-  .stack li:hover {
+  .sticker {
+    border: 1px solid var(--text);
+    padding: 0.25rem 0.65rem;
+    font-size: var(--step--1);
+    transform: rotate(var(--rot));
+    transition: transform 180ms cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 180ms ease;
+    cursor: default;
+  }
+
+  .sticker-claro {
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  .sticker-oscuro {
+    background: var(--c-black);
+    border-color: var(--c-black);
+    color: var(--c-white);
+  }
+
+  .sticker-violeta {
     background: var(--accent);
     border-color: var(--accent);
     color: var(--c-white);
+  }
+
+  .sticker:hover {
+    transform: rotate(0deg) translateY(-3px) scale(1.08);
+    box-shadow: 3px 3px 0 var(--text);
   }
 
   @media (max-width: 900px) {
@@ -470,7 +606,8 @@ const sprays = { hago: spray(30, 7), con: spray(26, 19) };
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .stack li {
+    .sticker,
+    .glifo {
       transition: none;
     }
     .spray-stroke,
