@@ -42,6 +42,22 @@ const stack = [
   ["Infra", ["Docker", "nginx", "DigitalOcean"]],
 ] as const;
 
+// Pasada de aerosol en ASCII debajo de cada subtítulo: niebla arriba, trazo denso, niebla abajo y chorreaduras.
+function spray(len: number, seed: number): string {
+  let s = seed;
+  const rand = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const RAMP = " .:-=+*#%@";
+  const ch = (v: number) => RAMP[Math.max(0, Math.min(RAMP.length - 1, Math.round(v * (RAMP.length - 1))))];
+  const body = Array.from({ length: len }, (_, i) => Math.pow(Math.sin(Math.PI * ((i + 0.5) / len)), 0.5));
+  const top = body.map((v) => ch(v * 0.3 * rand())).join("");
+  const mid = body.map((v) => ch(Math.min(1, v * (0.75 + rand() * 0.4)))).join("");
+  const drips = new Set<number>();
+  for (let k = 0; k < 3; k++) drips.add(Math.round(len * (0.2 + rand() * 0.6)));
+  const low = body.map((v, i) => (drips.has(i) ? "|" : ch(v * 0.4 * rand()))).join("");
+  const tail = body.map((_, i) => (drips.has(i) ? (rand() < 0.5 ? "|" : ":") : " ")).join("");
+  const end = body.map((_, i) => (drips.has(i) && rand() < 0.6 ? "." : " ")).join("");
+  return [top, mid, low, tail, end].join("\n");
+}
 ---
 
 <section id="about" class="about">
@@ -76,7 +92,10 @@ const stack = [
     </div>
 
     <div class="about-block">
-      <h3>Qué hago</h3>
+      <div class="block-head">
+        <h3>Qué hago</h3>
+        <pre class="spray" aria-hidden="true">{spray(30, 7)}</pre>
+      </div>
       <ul class="servicios">
         {
           servicios.map((s) => (
@@ -90,7 +109,10 @@ const stack = [
     </div>
 
     <div class="about-block">
-      <h3>Con qué</h3>
+      <div class="block-head">
+        <h3>Con qué</h3>
+        <pre class="spray" aria-hidden="true">{spray(26, 19)}</pre>
+      </div>
       <dl class="stack">
         {
           stack.map(([grupo, items]) => (
@@ -112,6 +134,23 @@ const stack = [
 </section>
 
 <script>
+  // Las pasadas de aerosol se pintan de izquierda a derecha al entrar en pantalla
+  {
+    // se observa el encabezado y no el aerosol: recortado del todo, el aerosol no cuenta como visible
+    const heads = document.querySelectorAll<HTMLElement>(".block-head");
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          e.target.querySelector(".spray")?.classList.add("is-painted");
+          io.unobserve(e.target);
+        }
+      },
+      { threshold: 0.8 },
+    );
+    heads.forEach((el) => io.observe(el));
+  }
+
   // El título se decodifica letra por letra (como el nombre del hero) cuando entra en pantalla
   const GLYPHS = ".:-=+*#%@";
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -259,6 +298,24 @@ const stack = [
     padding-bottom: 0;
   }
 
+  .block-head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .spray {
+    margin: 0;
+    font: 500 14px/12px "JetBrains Mono", ui-monospace, monospace;
+    color: var(--accent);
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 700ms steps(14, end);
+  }
+
+  .spray.is-painted {
+    clip-path: inset(0 0 0 0);
+  }
+
   .about-block h3 {
     font-size: var(--step-3);
     margin: 0;
@@ -365,6 +422,10 @@ const stack = [
 
   @media (prefers-reduced-motion: reduce) {
     .stack li {
+      transition: none;
+    }
+    .spray {
+      clip-path: none;
       transition: none;
     }
   }
