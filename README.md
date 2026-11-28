@@ -13,7 +13,7 @@ Portfolio genérico hecho con [Astro](https://astro.build), React y [GSAP](https
 
 ## Estructura
 
-- `src/pages/` — rutas (`index.astro`)
-- `src/layouts/` — layout base
-- `src/components/` — componentes React con animaciones GSAP
-- `src/styles/global.css` — estilos globales y variables
+- `src/pages/` - rutas (`index.astro`)
+- `src/layouts/` - layout base
+- `src/components/` - componentes React con animaciones GSAP
+- `src/styles/global.css` - estilos globales y variables

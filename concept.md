@@ -1,4 +1,4 @@
-# Concepto visual — Portfolio
+# Concepto visual - Portfolio
 
 Referencias: `concepts/concept-image-1..4.jpg` + video de Instagram (`instagram.com/p/DgNM9rLIY1q`).
 
@@ -10,13 +10,13 @@ Todas son **pósters de estética cyber / tech-brutalista**:
 
 - **Retícula visible y estructura de "ficha técnica"**: cajas con borde fino, líneas divisorias, columnas, todo encuadrado como si fuera una interfaz o un documento.
 - **Tipografía como elemento gráfico**: titulares enormes, condensados o pixelados, mezclados con texto mono chiquito tipo metadata (coordenadas, IDs, "LOG", "DATE RECORDED", números de serie).
-- **Paletas reducidas y de alto contraste**: 2–3 colores planos, sin degradés suaves.
+- **Paletas reducidas y de alto contraste**: 2-3 colores planos, sin degradés suaves.
 - **Elementos de "sistema"**: círculos en fila (indicadores de estado), barras/códigos de barra, cruces `+` de registro, flechas, rayas horizontales repetidas.
 - **Imagen tratada, nunca "limpia"**: halftone, pixelado, glitch, duotono, wireframe.
 
 ## 2. Imagen por imagen
 
-### concept-image-1 — "Marathon / Death must be so beautiful"
+### concept-image-1 - "Marathon / Death must be so beautiful"
 - Fondo claro casi blanco con **grilla de puntos y cruces `+`** muy sutil.
 - **Glitch digital**: bloques de píxeles desplazados, rectángulos de color, ruido tipo compresión dañada.
 - Paleta: **verde lima / amarillo neón (#d4ff3a aprox.)**, **azul ultramar/violeta (#3b2fd6 aprox.)**, negro, blanco.
@@ -24,28 +24,28 @@ Todas son **pósters de estética cyber / tech-brutalista**:
 - Texto de metadata en mono chico (`[ SHELL DEATH LOG ]`, `THREAT ID`, `DATE RECORDED: [REDACTED]`).
 - Footer en barra lima con logo condensado, código de barras e íconos circulares.
 
-### concept-image-2 — Cerebro halftone en lima
+### concept-image-2 - Cerebro halftone en lima
 - **Fondo verde lima saturado + negro**. Solo dos colores.
 - Imagen central en **halftone de puntos** (cerebro), muy grande.
 - **Tipografía bitmap/pixel** tanto para latín como para kanji.
 - Layout de **grilla rígida**: columnas de texto vertical, una "X" de líneas, bloque de rayas horizontales, tres círculos apilados.
 - Muy editorial: el texto ocupa tanto espacio como la imagen.
 
-### concept-image-3 — "Chinese Rock"
+### concept-image-3 - "Chinese Rock"
 - **Fondo marrón muy oscuro / casi negro**, líneas **rojo-coral** y texto **verde**.
 - **Túnel en perspectiva de wireframe** (grilla 3D que converge al centro) → sensación de profundidad, ideal para un efecto de scroll.
 - Globo terráqueo en wireframe, mini-gráfico de líneas, puntos de color como "LEDs".
 - Titular gigante **bold condensado**, y texto vertical en los costados.
 - Todo enmarcado en cajas con borde fino.
 
-### concept-image-4 — "The Future is Bright"
+### concept-image-4 - "The Future is Bright"
 - **Fondo negro**, duotono **rojo coral (#f0384a aprox.) + azul (#4a6fd6 aprox.)**.
 - Letras **3D isométricas con rayado (hatching)**, outline + relleno a líneas.
 - **Esferas con grilla deformada** (efecto ojo de pez / bulge).
 - Estatua clásica en **duotono** → mezcla clásico + digital.
 - Repetición tipográfica ("IS BRIGHT ×3", sólido → outline), barras verticales en degradé de altura, coordenadas lat/long como decoración, texto espejado.
 
-## 3. El video — el efecto (lo importante)
+## 3. El video - el efecto (lo importante)
 
 El personaje es secundario; lo que interesa es **cómo se ve renderizado**:
 
@@ -75,7 +75,7 @@ El personaje es secundario; lo que interesa es **cómo se ve renderizado**:
 - **Paleta elegida: violeta Evangelion + zafiro / lapislázuli** (ver sección 5).
 - **Detalles**: indicadores de círculos, códigos de barra, glitch sutil en hovers, túnel wireframe como transición entre secciones, tratamiento halftone/dot en las imágenes de proyectos.
 
-## 5. Paleta — violeta Evangelion + zafiro lapislázuli
+## 5. Paleta - violeta Evangelion + zafiro lapislázuli
 
 Decisión: los dos protagonistas son el **violeta tipo Evangelion (Unidad-01)** y un **azul zafiro / lapislázuli** muy saturado. Mismo esquema de los pósters: fondo oscuro + 2 colores fuertes y planos.
 
@@ -124,7 +124,7 @@ Implementación: `<canvas>` 2D + `fillText` por celda (sin dependencias) para em
 **Color**: `--bg #0b0a12` · `--violet #6b2fc4` · `--sapphire #1f47d1` · `--text #ecebf5` · `--muted #8a86a8` · `--line #2b2650` (verde Eva sólo como un píxel de estado).
 
 **Tipografía** (dos familias, bien distintas):
-- *Display*: **Big Shoulders Display** 800–900, condensada e industrial, como los titulares de los pósters (Marathon, Chinese Rock). Nombre en mayúsculas, gigante, interletrado apretado.
+- *Display*: **Big Shoulders Display** 800-900, condensada e industrial, como los titulares de los pósters (Marathon, Chinese Rock). Nombre en mayúsculas, gigante, interletrado apretado.
 - *Texto y datos*: **JetBrains Mono** 400/500 (continúa el proyecto anterior y es el mismo lenguaje del ASCII).
 - Escala ~1.333 (cuarta perfecta): 14 · 16 · 21 · 28 · 38 · 50 · y el display con `clamp()` hasta ~11rem.
 
@@ -136,7 +136,7 @@ Implementación: `<canvas>` 2D + `fillText` por celda (sin dependencias) para em
 |                       . . . . :;=+*#%@ . . . .             |
 |  TU                 . . .  planeta ASCII  . . .            |
 |  NOMBRE             . . . . . . . . . . . . . .            |
-|  Desarrollo web — una línea                                |
+|  Desarrollo web - una línea                                |
 |  [ ver proyectos ]                                         |
 |                                                 hora local |
 +------------------------------------------------------------+
