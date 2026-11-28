@@ -312,6 +312,18 @@ p {
   position: relative;
 }
 
+/* "graph" en la descripción: link a la consultora */
+.hero-link {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.hero-link:hover {
+  text-decoration-thickness: 2px;
+}
+
 .hero-text .typed {
   position: absolute;
   inset: 0;

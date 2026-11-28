@@ -6,7 +6,12 @@ import AsciiGraffiti from "./AsciiGraffiti";
 gsap.registerPlugin(useGSAP);
 
 const NAME = "leangdev";
-const DESCRIPTION = "Desarrollador Full Stack, freelancer y co-founder de graph, consultora de software.";
+// la descripción va en partes para que "graph" sea un link
+const DESC_PRE = "Desarrollador Full Stack, freelancer y co-founder de ";
+const DESC_LINK = "graph";
+const DESC_POST = ", consultora de software.";
+const DESCRIPTION = DESC_PRE + DESC_LINK + DESC_POST;
+const GRAPH_URL = "https://graph.uy/";
 const GLYPHS = ".:-=+*#%@";
 
 function useLocalTime() {
@@ -42,7 +47,13 @@ export default function Hero() {
       gsap.set(letters, { "--reveal": 0 });
       gsap.set(buttons, { clipPath: "inset(0 100% 0 0)" });
       gsap.set([".hero-bottom", ".hero-top"], { opacity: 0 });
-      typed.textContent = "";
+      const [typedPre, typedLink, typedPost] = Array.from(typed.children) as HTMLElement[];
+      const setTyped = (n: number) => {
+        typedPre.textContent = DESC_PRE.slice(0, n);
+        typedLink.textContent = DESC_LINK.slice(0, Math.max(0, n - DESC_PRE.length));
+        typedPost.textContent = DESC_POST.slice(0, Math.max(0, n - DESC_PRE.length - DESC_LINK.length));
+      };
+      setTyped(0);
       root.current!.classList.add("is-typing");
       html.classList.remove("hero-intro");
 
@@ -80,7 +91,7 @@ export default function Hero() {
           duration: 0.85,
           ease: "none",
           onUpdate: () => {
-            typed.textContent = DESCRIPTION.slice(0, Math.round(type.n));
+            setTyped(Math.round(type.n));
           },
           onComplete: () => {
             // deja el cursor un momento y lo saca
@@ -123,9 +134,17 @@ export default function Hero() {
           </h1>
           <p className="hero-text muted">
             {/* el texto completo reserva el espacio; encima se tipea la versión animada */}
-            <span className="ghost">{DESCRIPTION}</span>
+            <span className="ghost">
+              {DESC_PRE}
+              <a className="hero-link" href={GRAPH_URL} target="_blank" rel="noopener">
+                {DESC_LINK}
+              </a>
+              {DESC_POST}
+            </span>
             <span className="typed" aria-hidden="true">
-              {DESCRIPTION}
+              <span>{DESC_PRE}</span>
+              <span className="hero-link">{DESC_LINK}</span>
+              <span>{DESC_POST}</span>
             </span>
           </p>
           <div className="hero-cta">
