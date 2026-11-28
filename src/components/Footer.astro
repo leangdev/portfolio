@@ -1,0 +1,197 @@
+---
+// Footer: los puntos de la grilla del fondo crecen hasta ser rombos, se suman rombos intercalados
+// y terminan cubriendo todo con el color de la grilla.
+---
+
+<footer class="site-footer">
+  <canvas class="footer-dither" aria-hidden="true"></canvas>
+  <div class="footer-solid">
+    <div class="container footer-inner">
+      <span>© {new Date().getFullYear()} leangdev</span>
+      <nav class="footer-social" aria-label="Redes">
+        <a href="https://github.com/leangdev" target="_blank" rel="noopener" aria-label="GitHub">
+          <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true">
+            <path
+              d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"
+            ></path>
+          </svg>
+        </a>
+        <a
+          href="https://www.linkedin.com/in/leandro-g%C3%B3mez-moreira-739a92334/"
+          target="_blank"
+          rel="noopener"
+          aria-label="LinkedIn"
+        >
+          <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true">
+            <path
+              d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.69 1.638-1.418 3.37-1.418 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"
+            ></path>
+          </svg>
+        </a>
+      </nav>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Mismo paso y posición que la grilla de puntos de body (ver global.css)
+  const STEP_X = 13.2;
+  const STEP_Y = 24;
+  const OFF_X = 3.3;
+  const OFF_Y = 7.7;
+  const S0 = 0.17; // tamaño de partida (relativo al rombo que toca a sus vecinos), parecido al punto del fondo
+
+  const canvas = document.querySelector<HTMLCanvasElement>(".footer-dither");
+
+  if (canvas) {
+    const ctx = canvas.getContext("2d")!;
+    // los rombos arrancan del gris de la grilla y se oscurecen de a poco hasta un gris muy oscuro
+    const css = getComputedStyle(document.documentElement);
+    const hex = (v: string, fb: string) => {
+      const h = (v.trim() || fb).replace("#", "");
+      return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+    };
+    const FROM = hex(css.getPropertyValue("--c-gray-2"), "#d6d6d6");
+    const TO = hex(css.getPropertyValue("--c-gray-9"), "#262626");
+    const mix = (k: number) => `rgb(${FROM.map((f, i) => Math.round(f + (TO[i] - f) * k)).join(",")})`;
+    const smooth = (a: number, b: number, t: number) => {
+      const x = Math.min(1, Math.max(0, (t - a) / (b - a)));
+      return x * x * (3 - 2 * x);
+    };
+
+    const diamond = (cx: number, cy: number, hx: number, hy: number) => {
+      ctx.moveTo(cx, cy - hy);
+      ctx.lineTo(cx + hx, cy);
+      ctx.lineTo(cx, cy + hy);
+      ctx.lineTo(cx - hx, cy);
+      ctx.closePath();
+    };
+
+    const draw = () => {
+      const dpr = Math.min(2, devicePixelRatio || 1);
+      const W = canvas.clientWidth;
+      const H = canvas.clientHeight;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+
+      // posición del canvas en la página, para caer justo sobre los puntos de la grilla
+      const top = canvas.getBoundingClientRect().top + scrollY;
+      const firstRow = Math.ceil((top - OFF_Y - STEP_Y) / STEP_Y);
+      const cols = Math.ceil(W / STEP_X) + 1;
+      const fullX = STEP_X / 2;
+      const fullY = STEP_Y / 2;
+
+      // Semitono: los rombos de los puntos crecen (s = 1 se tocan por las puntas) y siguen creciendo
+      // encimados; lo que queda blanco son rombos intercalados que se achican hasta desaparecer.
+      // Así el final se cierra con huecos que se vuelven puntos, sin costuras finas.
+      const scale = (t: number) => S0 + (2 - S0) * smooth(0, 0.9, t);
+      const shade = (t: number) => mix(Math.pow(Math.min(1, t / 0.9), 1.2));
+      const rowY = (j: number) => OFF_Y + j * STEP_Y - top;
+      // un solo degradé vertical para todo: el color cambia continuo, sin escalones por fila
+      const grad = ctx.createLinearGradient(0, 0, 0, H);
+      for (let k = 0; k <= 12; k++) grad.addColorStop(k / 12, shade(k / 12));
+      let lastRow = firstRow;
+
+      // 1) rombos (o franja llena cuando ya se encimaron)
+      ctx.fillStyle = grad;
+      for (let j = firstRow; rowY(j) - STEP_Y <= H; j++) {
+        lastRow = j;
+        const y = rowY(j);
+        const t = Math.min(1, Math.max(0, y / H));
+        const sc = scale(t);
+        if (sc >= 1) {
+          ctx.fillRect(0, y - fullY - 0.5, W, STEP_Y + 1);
+          continue;
+        }
+        ctx.beginPath();
+        for (let i = -1; i < cols; i++) diamond(OFF_X + i * STEP_X, y, fullX * sc, fullY * sc);
+        ctx.fill();
+      }
+
+      // 2) huecos blancos intercalados, que se achican a medida que baja
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.fillStyle = "#000";
+      ctx.beginPath();
+      for (let j = firstRow - 1; j <= lastRow; j++) {
+        const y = rowY(j) + fullY;
+        const t = Math.min(1, Math.max(0, y / H));
+        const h = Math.min(1, 2 - scale(t));
+        if (h <= 0.04) continue;
+        for (let i = -1; i < cols; i++) diamond(OFF_X + i * STEP_X + fullX, y, fullX * h, fullY * h);
+      }
+      ctx.fill();
+      ctx.globalCompositeOperation = "source-over";
+    };
+
+    let lastW = 0;
+    const redraw = () => {
+      lastW = canvas.clientWidth;
+      draw();
+    };
+    document.fonts.ready.then(redraw);
+    // si cambia el alto de la página (fuentes, imágenes), la posición del footer cambia
+    new ResizeObserver(() => draw()).observe(document.body);
+    addEventListener("resize", () => {
+      if (canvas.clientWidth !== lastW) redraw();
+    });
+  }
+</script>
+
+<style>
+  .site-footer {
+    position: relative;
+    margin-top: 4rem;
+  }
+
+  .footer-dither {
+    display: block;
+    width: 100%;
+    height: clamp(300px, 38vw, 520px);
+  }
+
+  /* donde los rombos ya cubren todo, sigue el mismo color liso */
+  .footer-solid {
+    background: var(--c-gray-9);
+    margin-top: -1px;
+  }
+
+  .footer-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 3.5rem 0;
+    font-size: var(--step-1);
+    color: var(--c-white);
+  }
+
+  .footer-social {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .footer-social a {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    color: var(--c-white);
+    transition: color 140ms ease;
+  }
+
+  .footer-social a:hover {
+    color: var(--accent);
+  }
+
+  .footer-social svg {
+    fill: currentColor;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .footer-social a {
+      transition: none;
+    }
+  }
+</style>
