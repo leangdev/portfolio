@@ -42,8 +42,10 @@ const stack = [
   ["Infra", ["Docker", "nginx", "DigitalOcean"]],
 ] as const;
 
-// Pasada de aerosol en ASCII debajo de cada subtítulo: niebla arriba, trazo denso, niebla abajo y chorreaduras.
-function spray(len: number, seed: number): string {
+// Pasada de aerosol en ASCII debajo de cada subtítulo: niebla arriba, trazo denso y niebla abajo.
+// Las chorreaduras van aparte porque caen después de pintar.
+type Drip = { c: number; text: string; delay: number; dur: number; n: number };
+function spray(len: number, seed: number): { stroke: string; drips: Drip[] } {
   let s = seed;
   const rand = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
   const RAMP = " .:-=+*#%@";
@@ -51,13 +53,20 @@ function spray(len: number, seed: number): string {
   const body = Array.from({ length: len }, (_, i) => Math.pow(Math.sin(Math.PI * ((i + 0.5) / len)), 0.5));
   const top = body.map((v) => ch(v * 0.3 * rand())).join("");
   const mid = body.map((v) => ch(Math.min(1, v * (0.75 + rand() * 0.4)))).join("");
-  const drips = new Set<number>();
-  for (let k = 0; k < 3; k++) drips.add(Math.round(len * (0.2 + rand() * 0.6)));
-  const low = body.map((v, i) => (drips.has(i) ? "|" : ch(v * 0.4 * rand()))).join("");
-  const tail = body.map((_, i) => (drips.has(i) ? (rand() < 0.5 ? "|" : ":") : " ")).join("");
-  const end = body.map((_, i) => (drips.has(i) && rand() < 0.6 ? "." : " ")).join("");
-  return [top, mid, low, tail, end].join("\n");
+  const cols = new Set<number>();
+  for (let k = 0; k < 3; k++) cols.add(Math.round(len * (0.2 + rand() * 0.6)));
+  const low = body.map((v, i) => (cols.has(i) ? " " : ch(v * 0.4 * rand()))).join("");
+  const drips = [...cols].map((c, k) => {
+    const chars = ["|", rand() < 0.5 ? "|" : ":"];
+    if (rand() < 0.6) chars.push(rand() < 0.5 ? "|" : ":");
+    chars.push(".");
+    // la pasada tarda 700ms; las gotas se juntan y caen después, despacio y desparejas
+    return { c, text: chars.join("\n"), n: chars.length, delay: 900 + k * 260 + Math.round(rand() * 300), dur: chars.length * 380 };
+  });
+  return { stroke: [top, mid, low].join("\n"), drips };
 }
+
+const sprays = { hago: spray(30, 7), con: spray(26, 19) };
 ---
 
 <section id="about" class="about">
@@ -94,7 +103,19 @@ function spray(len: number, seed: number): string {
     <div class="about-block">
       <div class="block-head">
         <h3>Qué hago</h3>
-        <pre class="spray" aria-hidden="true">{spray(30, 7)}</pre>
+        <div class="spray" aria-hidden="true">
+          <pre class="spray-stroke">{sprays.hago.stroke}</pre>
+          {
+            sprays.hago.drips.map((d) => (
+              <span
+                class="drip"
+                style={`--c:${d.c};--n:${d.n};--delay:${d.delay}ms;--dur:${d.dur}ms`}
+              >
+                {d.text}
+              </span>
+            ))
+          }
+        </div>
       </div>
       <ul class="servicios">
         {
@@ -111,7 +132,19 @@ function spray(len: number, seed: number): string {
     <div class="about-block">
       <div class="block-head">
         <h3>Con qué</h3>
-        <pre class="spray" aria-hidden="true">{spray(26, 19)}</pre>
+        <div class="spray" aria-hidden="true">
+          <pre class="spray-stroke">{sprays.con.stroke}</pre>
+          {
+            sprays.con.drips.map((d) => (
+              <span
+                class="drip"
+                style={`--c:${d.c};--n:${d.n};--delay:${d.delay}ms;--dur:${d.dur}ms`}
+              >
+                {d.text}
+              </span>
+            ))
+          }
+        </div>
       </div>
       <dl class="stack">
         {
@@ -305,14 +338,31 @@ function spray(len: number, seed: number): string {
   }
 
   .spray {
-    margin: 0;
+    position: relative;
     font: 500 14px/12px "JetBrains Mono", ui-monospace, monospace;
     color: var(--accent);
+  }
+
+  /* primero la pasada, de izquierda a derecha */
+  .spray-stroke {
+    margin: 0;
+    font: inherit;
     clip-path: inset(0 100% 0 0);
     transition: clip-path 700ms steps(14, end);
   }
 
-  .spray.is-painted {
+  /* después caen las gotas, de a un carácter, desde la última fila del trazo */
+  .drip {
+    position: absolute;
+    top: 24px;
+    left: calc(var(--c) * 1ch);
+    white-space: pre;
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path var(--dur) steps(var(--n), end) var(--delay);
+  }
+
+  .spray.is-painted .spray-stroke,
+  .spray.is-painted .drip {
     clip-path: inset(0 0 0 0);
   }
 
@@ -424,7 +474,8 @@ function spray(len: number, seed: number): string {
     .stack li {
       transition: none;
     }
-    .spray {
+    .spray-stroke,
+    .drip {
       clip-path: none;
       transition: none;
     }
