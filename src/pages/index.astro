@@ -3,6 +3,7 @@ import Layout from "../layouts/Layout.astro";
 import Hero from "../components/Hero";
 import Projects from "../components/Projects";
 import About from "../components/About.astro";
+import Contact from "../components/Contact.astro";
 ---
 
 <Layout>
@@ -13,12 +14,7 @@ import About from "../components/About.astro";
 
     <Projects client:visible />
 
-    <section id="contact">
-      <div class="container">
-        <h2>Contacto</h2>
-        <p class="muted">Lorem ipsum dolor sit amet: <a href="mailto:hola@example.com">hola@example.com</a>.</p>
-      </div>
-    </section>
+    <Contact />
   </main>
 
   <footer class="container muted" style="padding: 2rem 0;">

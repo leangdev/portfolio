@@ -1,0 +1,432 @@
+---
+// Sección de contacto: texto corto, vías directas y formulario.
+// Si PUBLIC_CONTACT_ENDPOINT está definido, el formulario se envía ahí por POST (JSON).
+// Si no, arma un mail con los datos y lo abre en el cliente de correo de quien escribe.
+
+const EMAIL = "lgomez@graph.uy";
+
+const tipos = ["Sistema de gestión", "Integración", "Portal o plataforma", "Sitio web", "Otro"];
+---
+
+<section id="contact" class="contact">
+  <div class="container contact-frame">
+    <span class="reg" aria-hidden="true"></span>
+
+    <div class="contact-intro">
+      <h2 class="contact-title" data-decode>Contacto</h2>
+      <p class="contact-lead">Contame qué necesitás y te respondo con los próximos pasos.</p>
+      <p class="muted">
+        Si ya tenés algo armado, un sistema que querés mejorar o solo una idea, también sirve. Con lo que me cuentes
+        armo una propuesta.
+      </p>
+
+      <dl class="vias">
+        <div class="via">
+          <dt>mail</dt>
+          <span class="leader" aria-hidden="true"></span>
+          <dd><a href={`mailto:${EMAIL}`}>{EMAIL}</a></dd>
+        </div>
+        <div class="via">
+          <dt>github</dt>
+          <span class="leader" aria-hidden="true"></span>
+          <dd><a href="https://github.com/leangdev" rel="noopener" target="_blank">leangdev</a></dd>
+        </div>
+        <div class="via">
+          <dt>base</dt>
+          <span class="leader" aria-hidden="true"></span>
+          <dd>Salto, Uruguay</dd>
+        </div>
+      </dl>
+    </div>
+
+    <form class="contact-form" novalidate data-email={EMAIL} data-endpoint={import.meta.env.PUBLIC_CONTACT_ENDPOINT ?? ""}>
+      <div class="field">
+        <label for="cf-nombre">Nombre</label>
+        <input id="cf-nombre" name="nombre" type="text" autocomplete="name" required maxlength="80" />
+        <p class="error" id="cf-nombre-error" aria-live="polite"></p>
+      </div>
+
+      <div class="field">
+        <label for="cf-email">Email</label>
+        <input id="cf-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="120" />
+        <p class="error" id="cf-email-error" aria-live="polite"></p>
+      </div>
+
+      <fieldset class="field">
+        <legend>Qué necesitás</legend>
+        <div class="chips">
+          {
+            tipos.map((t, i) => (
+              <label class="chip">
+                <input type="radio" name="tipo" value={t} checked={i === 0} />
+                <span>{t}</span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+
+      <div class="field">
+        <label for="cf-mensaje">Mensaje</label>
+        <textarea id="cf-mensaje" name="mensaje" rows="6" required minlength="10" maxlength="3000"></textarea>
+        <p class="error" id="cf-mensaje-error" aria-live="polite"></p>
+      </div>
+
+      <!-- trampa para bots: invisible para personas -->
+      <div class="hp" aria-hidden="true">
+        <label for="cf-web">Web</label>
+        <input id="cf-web" name="web" type="text" tabindex="-1" autocomplete="off" />
+      </div>
+
+      <div class="form-foot">
+        <button class="btn" type="submit">Enviar mensaje</button>
+        <p class="status" role="status" aria-live="polite"></p>
+      </div>
+    </form>
+  </div>
+</section>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>(".contact-form");
+
+  if (form) {
+    const status = form.querySelector<HTMLElement>(".status")!;
+    const button = form.querySelector<HTMLButtonElement>("button[type=submit]")!;
+    const fields = {
+      nombre: form.elements.namedItem("nombre") as HTMLInputElement,
+      email: form.elements.namedItem("email") as HTMLInputElement,
+      mensaje: form.elements.namedItem("mensaje") as HTMLTextAreaElement,
+    };
+
+    const messages: Record<keyof typeof fields, (el: HTMLInputElement | HTMLTextAreaElement) => string> = {
+      nombre: (el) => (el.value.trim() ? "" : "Escribí tu nombre."),
+      email: (el) =>
+        !el.value.trim() ? "Escribí tu email para poder responderte." : el.validity.valid ? "" : "Revisá el email, parece incompleto.",
+      mensaje: (el) =>
+        el.value.trim().length >= 10 ? "" : "Contame un poco más (al menos 10 caracteres).",
+    };
+
+    const check = (key: keyof typeof fields) => {
+      const el = fields[key];
+      const msg = messages[key](el);
+      const err = document.getElementById(`${el.id}-error`)!;
+      err.textContent = msg;
+      el.setAttribute("aria-invalid", String(!!msg));
+      if (msg) el.setAttribute("aria-describedby", err.id);
+      else el.removeAttribute("aria-describedby");
+      return !msg;
+    };
+
+    // valida al salir del campo y, si ya mostraba error, mientras se corrige
+    (Object.keys(fields) as (keyof typeof fields)[]).forEach((key) => {
+      const el = fields[key];
+      el.addEventListener("blur", () => el.value && check(key));
+      el.addEventListener("input", () => el.getAttribute("aria-invalid") === "true" && check(key));
+    });
+
+    const setStatus = (text: string, kind: "" | "ok" | "error") => {
+      status.textContent = text;
+      status.dataset.kind = kind;
+    };
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const keys = Object.keys(fields) as (keyof typeof fields)[];
+      const results = keys.map(check);
+      const firstBad = keys.find((_, i) => !results[i]);
+      if (firstBad) {
+        fields[firstBad].focus();
+        setStatus("", "");
+        return;
+      }
+
+      const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
+      if (data.web) return; // bot
+
+      const endpoint = form.dataset.endpoint;
+      if (!endpoint) {
+        // sin servidor: se abre el cliente de correo con todo cargado
+        const subject = `${data.tipo}: mensaje de ${data.nombre}`;
+        const body = `${data.mensaje}\n\n${data.nombre}\n${data.email}`;
+        location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        setStatus("Se abrió tu programa de correo con el mensaje listo para enviar.", "ok");
+        return;
+      }
+
+      button.disabled = true;
+      button.textContent = "Enviando…";
+      setStatus("", "");
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ nombre: data.nombre, email: data.email, tipo: data.tipo, mensaje: data.mensaje }),
+        });
+        if (!res.ok) throw new Error(String(res.status));
+        form.reset();
+        setStatus(`Mensaje enviado. Te respondo a ${data.email}.`, "ok");
+      } catch {
+        setStatus(`No se pudo enviar. Probá de nuevo o escribime a ${form.dataset.email}.`, "error");
+      } finally {
+        button.disabled = false;
+        button.textContent = "Enviar mensaje";
+      }
+    });
+  }
+</script>
+
+<style>
+  .contact-frame {
+    position: relative;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    padding: clamp(1.5rem, 4vw, 3.5rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: clamp(2rem, 5vw, 5rem);
+  }
+
+  /* cruces de registro en las esquinas, como en el hero y en Sobre mí */
+  .contact-frame::before,
+  .contact-frame::after,
+  .reg::before,
+  .reg::after {
+    content: "+";
+    position: absolute;
+    font: 400 1rem/1 var(--font-mono);
+    color: var(--muted);
+  }
+  .contact-frame::before { top: -0.55rem; left: -0.35rem; }
+  .contact-frame::after { top: -0.55rem; right: -0.35rem; }
+  .reg { position: absolute; inset: 0; pointer-events: none; }
+  .reg::before { bottom: -0.5rem; left: -0.35rem; }
+  .reg::after { bottom: -0.5rem; right: -0.35rem; }
+
+  .contact-title {
+    font-size: clamp(2.4rem, 6vw, 5.5rem);
+    font-weight: 900;
+    line-height: 0.9;
+    white-space: nowrap;
+    margin-bottom: 2rem;
+  }
+
+  .contact-lead {
+    font-size: clamp(var(--step-1), 1.6vw, 1.5rem);
+    line-height: 1.45;
+    max-width: 30ch;
+  }
+
+  /* vías directas: mismo formato que la ficha de Sobre mí */
+  .vias {
+    margin: 2.5rem 0 0;
+    font-size: var(--step--1);
+    border-top: 2px solid var(--text);
+    padding-top: 1rem;
+  }
+
+  .via {
+    display: flex;
+    align-items: baseline;
+    padding: 0.3rem 0;
+  }
+
+  .via dt {
+    color: var(--muted);
+  }
+
+  .leader {
+    flex: 1;
+    min-width: 2ch;
+    margin: 0 0.6ch;
+    border-bottom: 2px dotted var(--line);
+    transform: translateY(-0.3em);
+  }
+
+  .via dd {
+    margin: 0;
+  }
+
+  .via a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .via a:hover {
+    text-decoration: underline;
+  }
+
+  /* formulario */
+  .contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  .field label,
+  .field legend {
+    font-size: var(--step--1);
+    color: var(--muted);
+    padding: 0;
+  }
+
+  .field legend {
+    margin-bottom: 0.5rem;
+  }
+
+  input[type="text"],
+  input[type="email"],
+  textarea {
+    font: inherit;
+    font-size: 16px; /* evita el zoom automático en iOS */
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--text);
+    border-radius: 0;
+    padding: 0.75rem 0.85rem;
+    min-height: 44px;
+    width: 100%;
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 9rem;
+  }
+
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -1px;
+    border-color: var(--focus);
+  }
+
+  [aria-invalid="true"] {
+    border-color: var(--accent);
+    border-width: 2px;
+  }
+
+  .error {
+    margin: 0;
+    min-height: 1.2em;
+    font-size: var(--step--1);
+    color: var(--accent);
+  }
+
+  .error:empty {
+    min-height: 0;
+  }
+
+  /* tipo de proyecto: radios con forma de etiqueta, como el stack */
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .chip {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .chip input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .chip span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0.3rem 0.75rem;
+    border: 1px solid var(--text);
+    font-size: var(--step--1);
+    color: var(--text);
+    transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+  }
+
+  .chip:hover span {
+    border-color: var(--accent);
+  }
+
+  .chip input:checked + span {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--c-white);
+  }
+
+  .chip input:focus-visible + span {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .form-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+  }
+
+  .form-foot .btn {
+    cursor: pointer;
+  }
+
+  .form-foot .btn:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+
+  .status {
+    margin: 0;
+    font-size: var(--step--1);
+  }
+
+  .status[data-kind="ok"] {
+    color: var(--text);
+  }
+
+  .status[data-kind="ok"]::before {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 0.6rem;
+    background: var(--accent);
+    vertical-align: middle;
+  }
+
+  .status[data-kind="error"] {
+    color: var(--accent);
+  }
+
+  @media (max-width: 900px) {
+    .contact-frame {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chip span {
+      transition: none;
+    }
+  }
+</style>
