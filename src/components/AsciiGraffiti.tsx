@@ -1,15 +1,15 @@
 import { useEffect, useRef } from "react";
+import {
+  TAU, INK_RAMP, PAINT_RAMP, SOLID,
+  BODY_BOTTOM, BODY_TOP, SHOULDER_TOP, NECK_R, NECK_TOP, ACT_R, ACT_TOP, LABEL_LOW, LABEL_HIGH, NOZZLE_LOCAL,
+} from "../lib/asciiCan";
 
 const FONT_SIZE = 11;
 const LINE_H = 12;
 const LOGO_SRC = "/imgs/graph-isologo.png";
 
-const INK_RAMP = " .,:;-=+*#%@";
-const PAINT_RAMP = " .:-=+*#";
-const SOLID = "#%@";
 const OUTLINE = "@#";
 const MIST = ".·:'";
-const TAU = Math.PI * 2;
 
 // Tipos de celda pintada
 const K_NONE = 0, K_FILL = 1, K_LINE = 2, K_SHINE = 3, K_MIST = 4;
@@ -18,18 +18,6 @@ type Pt = { c: number; r: number };
 type Stroke = { pts: Pt[]; kind: "fill" | "line" | "shine"; speed: number };
 type Drip = { c: number; r: number; len: number; max: number; ink: boolean; rate: number };
 type Particle = { x: number; y: number; vx: number; vy: number; life: number; mist: boolean };
-
-// ---------- Geometría de la lata ----------
-const BODY_BOTTOM = -1.6;
-const BODY_TOP = 1.15;
-const SHOULDER_TOP = 1.6;
-const NECK_R = 0.36;
-const NECK_TOP = 1.72;
-const ACT_R = 0.24;
-const ACT_TOP = 2.0;
-const LABEL_LOW = -0.75;
-const LABEL_HIGH = 0.55;
-const NOZZLE_LOCAL: [number, number, number] = [0, ACT_TOP + 0.05, 0];
 
 type Props = { className?: string };
 
