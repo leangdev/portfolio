@@ -6,7 +6,7 @@ import AsciiGraffiti from "./AsciiGraffiti";
 gsap.registerPlugin(useGSAP);
 
 const NAME = "leangdev";
-const DESCRIPTION = "Desarrollador Full Stack, freelancer y co-founder de Graph, consultora de software.";
+const DESCRIPTION = "Desarrollador Full Stack, freelancer y co-founder de graph, consultora de software.";
 const GLYPHS = ".:-=+*#%@";
 
 function useLocalTime() {
