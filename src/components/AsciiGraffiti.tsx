@@ -86,6 +86,8 @@ export default function AsciiGraffiti({ className }: Props) {
     const lean = -0.3;
     let time = 0;
     let canAlpha = 1;
+    let spinExtra = 0; // vueltas extra sobre su eje al irse
+    let exitX0 = 0, exitY0 = 0, exitTilt0 = 0; // dónde quedó la lata al terminar de pintar
     let zb = new Float32Array(0);
     let lb = new Float32Array(0);
     let ab = new Uint8Array(0);
@@ -439,7 +441,7 @@ export default function AsciiGraffiti({ className }: Props) {
     const step = (dt: number) => {
       time += dt;
       phaseT += dt;
-      spin = Math.sin(time * 1.3) * 0.6;
+      spin = Math.sin(time * 1.3) * 0.6 + spinExtra;
 
       // Lugar de descanso de la lata: a la derecha del logo, a media altura
       const restX = (logoC + logoW + 2) * cw + canScale * 1.4;
@@ -486,6 +488,9 @@ export default function AsciiGraffiti({ className }: Props) {
         if (!s) {
           phase = "exit";
           phaseT = 0;
+          exitX0 = canX;
+          exitY0 = canY;
+          exitTilt0 = tilt;
         } else {
           const prev = Math.floor(pi);
           pi += s.speed * dt;
@@ -533,11 +538,39 @@ export default function AsciiGraffiti({ className }: Props) {
           phaseT = 0;
         }
       } else if (phase === "exit") {
-        canX += (W + canScale * 3 - canX) * Math.min(1, dt * 2.5);
-        canY += (H + canScale * 3 - canY) * Math.min(1, dt * 2.5);
-        tilt += (0.9 - tilt) * Math.min(1, dt * 3);
-        if (phaseT > 1.4) canAlpha = 0;
-        if (phaseT > 1.4 && particles.length === 0 && drips.every((d) => d.len >= d.max)) phase = "done";
+        // al terminar: se aparta de la pared, una última sacudida, se sacude girando sobre su eje y se va en curva
+        const ease = (u: number) => u * u * (3 - 2 * u);
+        const T_BACK = 0.3, T_SHAKE = 0.85, T_LEAVE = 1.5;
+        if (phaseT < T_BACK) {
+          const e = ease(phaseT / T_BACK);
+          canX = exitX0 + (restX - exitX0) * e;
+          canY = exitY0 + (restY - exitY0) * e;
+          tilt = exitTilt0 + (0.15 - exitTilt0) * e;
+        } else if (phaseT < T_SHAKE) {
+          // se sacude y gira sobre su eje a la vez
+          const u = (phaseT - T_BACK) / (T_SHAKE - T_BACK);
+          const amp = Math.min(1, u * 6) * (1 - u * 0.6); // arranca de golpe y afloja un poco
+          const t = phaseT - T_BACK;
+          canX = restX + Math.sin(t * 31) * cw * 0.8 * amp;
+          canY = restY + Math.sin(t * 62) * LINE_H * 1.8 * amp;
+          tilt = 0.15 + Math.sin(t * 31) * 0.22 * amp;
+          spinExtra = TAU * 1.5 * u * u; // va tomando velocidad
+        } else {
+          // se va en curva (sube un poco y cae abajo a la derecha), acelerando y girando cada vez más rápido
+          const u = Math.min(1, (phaseT - T_SHAKE) / (T_LEAVE - T_SHAKE));
+          const x0 = restX, y0 = restY;
+          const x2 = W + canScale * 3, y2 = H + canScale * 3;
+          const x1 = x0 + (x2 - x0) * 0.6, y1 = y0 - canScale * 2.2; // punto de control: arriba a la derecha
+          const a = u * u * 0.6 + u * 0.4;
+          const m = 1 - a;
+          canX = m * m * x0 + 2 * m * a * x1 + a * a * x2;
+          canY = m * m * y0 + 2 * m * a * y1 + a * a * y2;
+          // la boca de la lata se inclina siguiendo la curva
+          tilt = 0.15 + 1.1 * a;
+          spinExtra = TAU * 1.5 + TAU * 3 * (u * 0.6 + u * u * 0.4);
+          if (u >= 1) canAlpha = 0;
+        }
+        if (phaseT > T_LEAVE && particles.length === 0 && drips.every((d) => d.len >= d.max)) phase = "done";
       }
 
       // después de sacar el molde, el relleno se asienta (de trazo parcial a sólido)
@@ -702,6 +735,7 @@ export default function AsciiGraffiti({ className }: Props) {
       pi = 0;
       time = 0;
       canAlpha = 1;
+      spinExtra = 0;
       canX = W - canScale * 0.5;
       canY = H * 0.75;
       tilt = 0.6;
