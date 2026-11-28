@@ -305,6 +305,12 @@ export default function AsciiGraffiti({ className }: Props) {
       }
     };
 
+    // avisa que la pintura ya chorrea (las manchas de "Sobre mí" esperan esto)
+    const announceDrips = () => {
+      document.documentElement.dataset.graffiti = "drips";
+      window.dispatchEvent(new Event("graffiti:drips"));
+    };
+
     const finishInstantly = () => {
       resetPaint();
       plateOn = true;
@@ -316,6 +322,7 @@ export default function AsciiGraffiti({ className }: Props) {
       revealDrips();
       for (let k = fillEnd; k < strokes.length; k++) for (const p of strokes[k].pts) spray(strokes[k], p);
       for (const d of drips) d.len = d.max;
+      announceDrips();
       phase = "done";
       canAlpha = 0;
     };
@@ -522,6 +529,7 @@ export default function AsciiGraffiti({ className }: Props) {
           lifted = true;
           plateSpray.fill(0);
           revealDrips();
+          announceDrips();
           phase = "paint";
           phaseT = 0;
         }

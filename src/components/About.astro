@@ -1,4 +1,6 @@
 ---
+import AsciiSplatter from "./AsciiSplatter.astro";
+
 // Sección "Sobre mí": bio, ficha técnica, qué hago y stack.
 
 const ficha = [
@@ -45,6 +47,7 @@ const stack = [
 <section id="about" class="about">
   <div class="container about-frame">
     <span class="reg" aria-hidden="true"></span>
+    <AsciiSplatter class="about-splatter" />
 
     <div class="about-intro">
       <div>
@@ -172,7 +175,19 @@ const stack = [
   .reg::before { bottom: -0.5rem; left: -0.35rem; }
   .reg::after { bottom: -0.5rem; right: -0.35rem; }
 
+  /* manchas que cayeron del grafiti, sobre el fondo blanco del marco */
+  .about-frame :global(.about-splatter) {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 50%;
+    height: 235px;
+    pointer-events: none;
+  }
+
   .about-intro {
+    position: relative;
+    z-index: 1;
     display: grid;
     grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
     gap: clamp(2rem, 5vw, 5rem);
@@ -320,6 +335,10 @@ const stack = [
   }
 
   @media (max-width: 900px) {
+    .about-frame :global(.about-splatter) {
+      width: 45%;
+      height: 110px;
+    }
     .about-intro,
     .about-block {
       grid-template-columns: 1fr;
