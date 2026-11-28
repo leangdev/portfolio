@@ -24,8 +24,9 @@
   --ascii-ink: var(--c-black);
   --ascii-accent: var(--c-violet);
 
-  --font-display: "Big Shoulders Display", "Arial Narrow", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  /* títulos de puntos tipo LED; el canvas ASCII usa JetBrains Mono aparte */
+  --font-display: "Doto", ui-monospace, monospace;
+  --font-mono: "Geist Mono", ui-monospace, Consolas, monospace;
 
   --step--1: 0.875rem;
   --step-0: 1rem;
@@ -93,7 +94,7 @@ h3 {
 }
 
 h2 {
-  font-size: clamp(var(--step-3), 6vw, 5rem);
+  font-size: clamp(2.2rem, 5vw, 4.5rem);
   text-transform: uppercase;
 }
 
@@ -267,9 +268,9 @@ p {
 }
 
 .hero-title {
-  font-size: clamp(4.5rem, 15vw, 12rem);
+  font-size: clamp(2.6rem, 8.5vw, 8rem);
   font-weight: 900;
-  line-height: 0.82;
+  line-height: 0.9;
   letter-spacing: -0.02em;
   text-transform: uppercase;
   margin: 0 0 2rem;
