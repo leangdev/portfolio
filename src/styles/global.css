@@ -197,7 +197,7 @@ p {
 .hero-top,
 .hero-bottom {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
   gap: 1rem;
   font-size: var(--step--1);
@@ -368,15 +368,6 @@ p {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
-}
-
-.status-dot {
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  margin-right: 0.6rem;
-  background: var(--accent);
-  vertical-align: middle;
 }
 
 @media (max-width: 720px) {

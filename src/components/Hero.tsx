@@ -154,10 +154,6 @@ export default function Hero() {
         </div>
 
         <footer className="hero-bottom">
-          <span>
-            <span className="status-dot" aria-hidden="true" />
-            Disponible para proyectos
-          </span>
           <span>{time && `Hora local ${time}`}</span>
         </footer>
       </div>
