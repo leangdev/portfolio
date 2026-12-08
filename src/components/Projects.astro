@@ -24,7 +24,7 @@ const total = String(proyectos.length).padStart(2, "0");
         proyectos.map((p, i) => (
           <li>
             <a class="pcard" id={p.id} href={`/proyectos/${p.id}`} data-astro-prefetch>
-              <ProjectCover slug={p.id} codigo={p.data.codigo} tono={p.data.tono} />
+              <ProjectCover slug={p.id} codigo={p.data.codigo} tono={p.data.tono} imagen={p.data.imagen} />
               <div class="pcard-meta">
                 <span class="pcard-num">
                   {String(i + 1).padStart(2, "0")}/{total}

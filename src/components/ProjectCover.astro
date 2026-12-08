@@ -1,13 +1,17 @@
 ---
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+
 // Portada de un proyecto: una ventana con la grilla de puntos y el código del proyecto en Doto.
 // Es la misma en la ficha de la grilla y en el visor, y viaja de un lugar al otro con la view transition.
 interface Props {
   slug: string;
   codigo: string;
   tono: "violeta" | "oscuro" | "claro";
+  imagen?: ImageMetadata;
   class?: string;
 }
-const { slug, codigo, tono, class: className } = Astro.props;
+const { slug, codigo, tono, imagen, class: className } = Astro.props;
 ---
 
 <div
@@ -19,9 +23,17 @@ const { slug, codigo, tono, class: className } = Astro.props;
     <i></i><i></i><i></i>
     <span>/{slug}</span>
   </div>
-  <div class="cover-body">
-    <span class="cover-code">{codigo}</span>
-  </div>
+  {
+    imagen ? (
+      <div class="cover-body cover-shot">
+        <Image src={imagen} alt="" widths={[640, 1040, 1600]} sizes="(max-width: 640px) 100vw, 1040px" />
+      </div>
+    ) : (
+      <div class="cover-body">
+        <span class="cover-code">{codigo}</span>
+      </div>
+    )
+  }
 </div>
 
 <style>
@@ -96,6 +108,22 @@ const { slug, codigo, tono, class: className } = Astro.props;
     background-image: radial-gradient(circle, var(--cv-dot) 1px, transparent 1.4px);
     background-size: 12px 12px;
     background-position: 6px 6px;
+  }
+
+  /* con captura: la imagen llena la ventana, recortada desde arriba */
+  .cover-shot {
+    display: block;
+    position: relative;
+    background: none;
+  }
+
+  .cover-shot :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
   }
 
   .cover-code {
