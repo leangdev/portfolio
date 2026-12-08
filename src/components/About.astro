@@ -418,11 +418,6 @@ const stickers = stack.map(([grupo, items]) => ({
     color: var(--accent);
     font-family: "JetBrains Mono", ui-monospace, monospace;
     font-variant-ligatures: none; /* que "<=>" no se vuelva una flecha */
-    transition: transform 160ms ease;
-  }
-
-  .servicios li:hover .glifo {
-    transform: translateX(0.4ch);
   }
 
   .stack {
@@ -518,9 +513,6 @@ const stickers = stack.map(([grupo, items]) => ({
 
   @media (prefers-reduced-motion: reduce) {
     .sticker,
-    .glifo {
-      transition: none;
-    }
     .about :global(.is-stencil) {
       transition: none;
     }
