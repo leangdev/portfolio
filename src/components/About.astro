@@ -317,7 +317,7 @@ const stickers = stack.map(([grupo, items]) => ({
         play: () => {
           if (still) return draw(1);
           const start = performance.now();
-          const DUR = 1700;
+          const DUR = 1000;
           const tick = (now: number) => {
             const p = Math.min(1, (now - start) / DUR);
             draw(p);
@@ -589,7 +589,7 @@ const stickers = stack.map(([grupo, items]) => ({
   /* esténcil: la palabra aparece cuando la niebla de pintura se asienta */
   .about :global(.ph.is-stencil) {
     color: transparent;
-    transition: color 450ms ease;
+    transition: color 280ms ease;
   }
   .about :global(.ph.is-stencil.is-inked) {
     color: var(--text);
