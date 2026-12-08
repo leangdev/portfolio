@@ -1,0 +1,175 @@
+---
+import ProjectCover from "./ProjectCover.astro";
+import { proyectosOrdenados } from "../lib/proyectos";
+
+// Sección "Proyectos": una grilla de fichas. Cada ficha abre su proyecto en el visor (/proyectos/<slug>),
+// y la portada y el título viajan con una view transition hasta su lugar en el visor.
+const proyectos = await proyectosOrdenados();
+const total = String(proyectos.length).padStart(2, "0");
+---
+
+<section id="projects" class="projects">
+  <div class="container projects-frame">
+    <span class="reg" aria-hidden="true"></span>
+
+    <header class="projects-head">
+      <h2 data-decode>Proyectos</h2>
+      <p class="muted">
+        Una selección de lo que hice. Tocá uno para verlo completo y pasá al siguiente con las flechas.
+      </p>
+    </header>
+
+    <ol class="pgrid">
+      {
+        proyectos.map((p, i) => (
+          <li>
+            <a class="pcard" id={p.id} href={`/proyectos/${p.id}`} data-astro-prefetch>
+              <ProjectCover slug={p.id} codigo={p.data.codigo} tono={p.data.tono} />
+              <div class="pcard-meta">
+                <span class="pcard-num">
+                  {String(i + 1).padStart(2, "0")}/{total}
+                </span>
+                <span>{p.data.tipo}</span>
+                <span>{p.data.anio}</span>
+              </div>
+              <h3 class="pcard-title vt-title" style={`--vt-title: p-${p.id}-title`}>
+                {p.data.titulo}
+              </h3>
+              <p class="muted pcard-text">{p.data.resumen}</p>
+              <span class="pcard-go" aria-hidden="true">
+                ver proyecto <span class="arrow">-&gt;</span>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .projects-frame {
+    position: relative;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    padding: clamp(1.5rem, 4vw, 3.5rem);
+  }
+
+  /* cruces de registro en las cuatro esquinas, como en Sobre mí */
+  .projects-frame::before,
+  .projects-frame::after,
+  .reg::before,
+  .reg::after {
+    content: "+";
+    position: absolute;
+    font: 400 1rem/1 var(--font-mono);
+    color: var(--muted);
+  }
+  .projects-frame::before { top: -0.55rem; left: -0.35rem; }
+  .projects-frame::after { top: -0.55rem; right: -0.35rem; }
+  .reg { position: absolute; inset: 0; pointer-events: none; }
+  .reg::before { bottom: -0.5rem; left: -0.35rem; }
+  .reg::after { bottom: -0.5rem; right: -0.35rem; }
+
+  .projects-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 2rem;
+    align-items: end;
+    padding-bottom: clamp(2rem, 4vw, 3rem);
+    border-bottom: 1px solid var(--line);
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+
+  .projects-head h2 {
+    font-size: clamp(2.4rem, 6vw, 5.5rem);
+    font-weight: 900;
+    line-height: 0.9;
+    margin: 0;
+  }
+
+  .projects-head p {
+    margin: 0;
+    font-size: var(--step--1);
+  }
+
+  .pgrid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(2rem, 4vw, 3rem) clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .pcard {
+    scroll-margin-top: 15vh; /* al volver del visor, la ficha no queda pegada arriba */
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* la portada se levanta y deja una sombra dura, como los stickers */
+  .pcard :global(.cover) {
+    transition: transform 180ms cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 180ms ease;
+  }
+
+  .pcard:hover :global(.cover),
+  .pcard:focus-visible :global(.cover) {
+    transform: translate(-3px, -3px);
+    box-shadow: 6px 6px 0 var(--text);
+  }
+
+  .pcard-meta {
+    display: flex;
+    gap: 1.25rem;
+    margin-top: 0.4rem;
+    font-size: var(--step--1);
+    color: var(--muted);
+  }
+
+  .pcard-num {
+    color: var(--accent);
+  }
+
+  .pcard-title {
+    margin: 0;
+    font-size: var(--step-2);
+    width: fit-content;
+  }
+
+  .pcard-text {
+    margin: 0;
+    font-size: var(--step--1);
+  }
+
+  .pcard-go {
+    font-size: var(--step--1);
+    color: var(--accent);
+  }
+
+  .pcard-go .arrow {
+    font-variant-ligatures: none;
+  }
+
+  @media (max-width: 900px) {
+    .projects-head {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .pgrid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pcard :global(.cover) {
+      transition: none;
+    }
+  }
+</style>

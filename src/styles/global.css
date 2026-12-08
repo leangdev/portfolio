@@ -388,3 +388,74 @@ p {
   }
 }
 
+
+/* ---------------------------------------------------------------------------------------------
+   View transitions entre la grilla de proyectos y el visor (el tipo lo pone el script del Layout)
+   --------------------------------------------------------------------------------------------- */
+@view-transition {
+  navigation: auto;
+}
+
+/* la portada y el título viajan de la ficha al visor y vuelven; solo al abrir y cerrar,
+   para que entre proyectos se deslice la página entera */
+html:active-view-transition-type(open, close) .vt-cover {
+  view-transition-name: var(--vt-cover);
+}
+html:active-view-transition-type(open, close) .vt-title {
+  view-transition-name: var(--vt-title);
+}
+
+::view-transition-group(*) {
+  animation-duration: 480ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* abrir y cerrar: el resto de la página se funde rápido mientras viajan portada y título */
+html:active-view-transition-type(open, close)::view-transition-old(root) {
+  animation: 200ms ease both vt-fade-out;
+}
+html:active-view-transition-type(open, close)::view-transition-new(root) {
+  animation: 320ms ease 120ms both vt-fade-in;
+}
+
+/* siguiente y anterior: el proyecto nuevo aparece a través de una grilla de puntos que crecen
+   hasta ser cuadrados, empezando por el lado de la flecha (la máscara la dibuja /vt-dots.js).
+   La barra y las flechas tienen nombre propio y se quedan quietas. */
+@property --vt-p {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+html:active-view-transition-type(next, prev)::view-transition-old(root) {
+  animation: none;
+}
+html:active-view-transition-type(next, prev)::view-transition-new(root) {
+  animation: 300ms ease both vt-fade-in; /* sin paint worklet (Safari, Firefox): fundido */
+}
+
+@supports (mask-image: paint(vt-dots)) {
+  html:active-view-transition-type(next, prev)::view-transition-new(root) {
+    mask-image: paint(vt-dots);
+    animation: 700ms linear both vt-dots;
+  }
+  html:active-view-transition-type(next)::view-transition-new(root) {
+    --vt-dir: 1;
+  }
+  html:active-view-transition-type(prev)::view-transition-new(root) {
+    --vt-dir: -1;
+  }
+}
+
+@keyframes vt-dots {
+  from { --vt-p: 0; }
+  to { --vt-p: 1; }
+}
+@keyframes vt-fade-out { to { opacity: 0; } }
+@keyframes vt-fade-in { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}

@@ -1,0 +1,111 @@
+---
+// Portada de un proyecto: una ventana con la grilla de puntos y el código del proyecto en Doto.
+// Es la misma en la ficha de la grilla y en el visor, y viaja de un lugar al otro con la view transition.
+interface Props {
+  slug: string;
+  codigo: string;
+  tono: "violeta" | "oscuro" | "claro";
+  class?: string;
+}
+const { slug, codigo, tono, class: className } = Astro.props;
+---
+
+<div
+  class:list={["cover", `cover-${tono}`, "vt-cover", className]}
+  style={`--vt-cover: p-${slug}-cover`}
+  aria-hidden="true"
+>
+  <div class="cover-bar">
+    <i></i><i></i><i></i>
+    <span>/{slug}</span>
+  </div>
+  <div class="cover-body">
+    <span class="cover-code">{codigo}</span>
+  </div>
+</div>
+
+<style>
+  .cover {
+    --cv-bg: var(--bg);
+    --cv-ink: var(--text);
+    --cv-dot: var(--line);
+    --cv-bar: var(--text);
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    aspect-ratio: 16 / 10;
+    border: 1px solid var(--cv-bar);
+    background: var(--cv-bg);
+    overflow: hidden;
+  }
+
+  .cover-violeta {
+    --cv-bg: var(--accent);
+    --cv-ink: var(--c-white);
+    --cv-dot: rgb(255 255 255 / 0.28);
+    --cv-bar: var(--accent);
+  }
+
+  .cover-oscuro {
+    --cv-bg: var(--c-black);
+    --cv-ink: var(--c-white);
+    --cv-dot: rgb(164 0 235 / 0.55);
+    --cv-bar: var(--c-black);
+  }
+
+  /* barra de ventana: tres cuadraditos y la dirección del proyecto */
+  .cover-bar {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0 0.6rem;
+    height: 1.6rem;
+    flex: none;
+    background: var(--cv-bar);
+    color: var(--c-white);
+    font: 400 0.7rem/1 var(--font-mono);
+  }
+
+  .cover-claro .cover-bar {
+    background: var(--text);
+  }
+
+  .cover-bar i {
+    width: 7px;
+    height: 7px;
+    border: 1px solid currentColor;
+  }
+
+  .cover-bar span {
+    margin-left: 0.5rem;
+    opacity: 0.7;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .cover-violeta .cover-bar,
+  .cover-oscuro .cover-bar {
+    border-bottom: 1px solid rgb(255 255 255 / 0.18);
+  }
+
+  .cover-body {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    background-image: radial-gradient(circle, var(--cv-dot) 1px, transparent 1.4px);
+    background-size: 12px 12px;
+    background-position: 6px 6px;
+  }
+
+  .cover-code {
+    font: 900 26cqi/1 var(--font-display);
+    letter-spacing: -0.02em;
+    color: var(--cv-ink);
+    white-space: nowrap;
+  }
+
+  .cover-claro .cover-code {
+    text-shadow: 0.06em 0.06em 0 var(--accent);
+  }
+</style>

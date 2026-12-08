@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import { proyectosOrdenados } from "../lib/proyectos";
 
 interface Props {
   title?: string;
@@ -10,6 +11,9 @@ const {
   title = "leangdev",
   description = "Portfolio de desarrollo web.",
 } = Astro.props;
+
+// orden de los proyectos, para saber si una navegación entre dos de ellos va para adelante o para atrás
+const orden = (await proyectosOrdenados()).map((p) => p.id);
 ---
 
 <!doctype html>
@@ -20,6 +24,43 @@ const {
     <meta name="description" content={description} />
     <title>{title}</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script is:inline define:vars={{ orden }}>
+      // View transitions entre páginas: cada navegación recibe un tipo y el CSS anima según el tipo.
+      //  open: de la grilla a un proyecto / close: de un proyecto a la grilla
+      //  next / prev: entre proyectos, según la dirección en la que se recorre
+      // Va en el head y sin módulo porque pagereveal se dispara antes del primer pintado.
+      (() => {
+        // la máscara de puntos de la transición entre proyectos (solo donde hay paint worklet)
+        if (window.CSS && CSS.paintWorklet) CSS.paintWorklet.addModule("/vt-dots.js");
+
+        const slugDe = (url) => {
+          const m = new URL(url).pathname.match(/^\/proyectos\/([^/]+)\/?$/);
+          return m ? m[1] : null;
+        };
+        const tipo = (desde, hasta) => {
+          const a = slugDe(desde);
+          const b = slugDe(hasta);
+          if (!a && b) return "open";
+          if (a && !b) return "close";
+          if (!a || !b || a === b) return null;
+          const n = orden.length;
+          const i = orden.indexOf(a);
+          const j = orden.indexOf(b);
+          if (j === (i + 1) % n) return "next";
+          if (j === (i - 1 + n) % n) return "prev";
+          return j > i ? "next" : "prev";
+        };
+        const aplicar = (vt, t) => (t ? vt.types.add(t) : vt.skipTransition());
+        addEventListener("pageswap", (e) => {
+          if (e.viewTransition && e.activation) aplicar(e.viewTransition, tipo(location.href, e.activation.entry.url));
+        });
+        addEventListener("pagereveal", (e) => {
+          if (!e.viewTransition) return;
+          const desde = window.navigation?.activation?.from?.url;
+          aplicar(e.viewTransition, desde ? tipo(desde, location.href) : null);
+        });
+      })();
+    </script>
     <script is:inline>
       // Oculta el texto del hero hasta que arranque su animación (con salida de emergencia)
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {

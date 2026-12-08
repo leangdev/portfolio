@@ -1,0 +1,347 @@
+---
+import { render } from "astro:content";
+import Layout from "../../layouts/Layout.astro";
+import ProjectCover from "../../components/ProjectCover.astro";
+import { proyectosOrdenados } from "../../lib/proyectos";
+
+// Visor de un proyecto. Las flechas recorren todos los proyectos en círculo; la animación de cada
+// movimiento (abrir, cerrar, siguiente, anterior) la decide el Layout con view transitions.
+export async function getStaticPaths() {
+  const proyectos = await proyectosOrdenados();
+  return proyectos.map((p, i) => ({
+    params: { slug: p.id },
+    props: {
+      proyecto: p,
+      i,
+      total: proyectos.length,
+      prev: proyectos[(i - 1 + proyectos.length) % proyectos.length],
+      next: proyectos[(i + 1) % proyectos.length],
+    },
+  }));
+}
+
+const { proyecto, i, total, prev, next } = Astro.props;
+const { Content } = await render(proyecto);
+const d = proyecto.data;
+const pad = (n: number) => String(n).padStart(2, "0");
+const cerrar = `/#${proyecto.id}`;
+---
+
+<Layout title={`${d.titulo} · leangdev`} description={d.resumen}>
+  <div class="visor" data-prev={`/proyectos/${prev.id}`} data-next={`/proyectos/${next.id}`} data-close={cerrar}>
+    <header class="visor-bar">
+      <a class="visor-back" href={cerrar}><span aria-hidden="true">&lt;-</span> proyectos</a>
+      <span class="visor-count" aria-label={`Proyecto ${i + 1} de ${total}`}>
+        <b>{pad(i + 1)}</b> / {pad(total)}
+      </span>
+      <a class="visor-x" href={cerrar} aria-label="Cerrar y volver a proyectos">[x]</a>
+    </header>
+
+    <a class="visor-arrow visor-prev" href={`/proyectos/${prev.id}`} data-astro-prefetch aria-label={`Anterior: ${prev.data.titulo}`}>
+      <span aria-hidden="true">&lt;</span>
+    </a>
+    <a class="visor-arrow visor-next" href={`/proyectos/${next.id}`} data-astro-prefetch aria-label={`Siguiente: ${next.data.titulo}`}>
+      <span aria-hidden="true">&gt;</span>
+    </a>
+
+    <main class="visor-body">
+      <div class="visor-head">
+        <p class="visor-kicker">{d.tipo} · {d.anio}</p>
+        <h1 class="visor-title vt-title" style={`--vt-title: p-${proyecto.id}-title`}>{d.titulo}</h1>
+        <p class="visor-lead">{d.resumen}</p>
+      </div>
+
+      <ProjectCover slug={proyecto.id} codigo={d.codigo} tono={d.tono} class="visor-cover" />
+
+      <div class="visor-grid">
+        <dl class="visor-ficha">
+          <div><dt>rol</dt><dd>{d.rol}</dd></div>
+          <div><dt>tipo</dt><dd>{d.tipo}</dd></div>
+          <div><dt>año</dt><dd>{d.anio}</dd></div>
+          <div>
+            <dt>stack</dt>
+            <dd><ul>{d.stack.map((s) => <li>{s}</li>)}</ul></dd>
+          </div>
+          {
+            d.link && (
+              <div>
+                <dt>link</dt>
+                <dd><a href={d.link} target="_blank" rel="noopener">{d.link.replace(/^https?:\/\//, "")}</a></dd>
+              </div>
+            )
+          }
+        </dl>
+
+        <div class="visor-prose">
+          <Content />
+        </div>
+      </div>
+
+      <nav class="visor-foot" aria-label="Otros proyectos">
+        <a href={`/proyectos/${prev.id}`}>
+          <small>&lt;- anterior</small>
+          <span>{prev.data.titulo}</span>
+        </a>
+        <a href={`/proyectos/${next.id}`} class="is-next">
+          <small>siguiente -&gt;</small>
+          <span>{next.data.titulo}</span>
+        </a>
+      </nav>
+    </main>
+  </div>
+</Layout>
+
+<script>
+  // Teclado: flechas para recorrer, Esc para cerrar. En el celular, deslizar hacia los costados.
+  const visor = document.querySelector<HTMLElement>(".visor")!;
+  const go = (url?: string) => url && location.assign(url);
+
+  addEventListener("keydown", (e) => {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.target instanceof Element && e.target.closest("input, textarea, select")) return;
+    if (e.key === "ArrowLeft") go(visor.dataset.prev);
+    else if (e.key === "ArrowRight") go(visor.dataset.next);
+    else if (e.key === "Escape") go(visor.dataset.close);
+  });
+
+  let x0 = 0;
+  let y0 = 0;
+  addEventListener("touchstart", (e) => {
+    x0 = e.touches[0].clientX;
+    y0 = e.touches[0].clientY;
+  }, { passive: true });
+  addEventListener("touchend", (e) => {
+    const dx = e.changedTouches[0].clientX - x0;
+    const dy = e.changedTouches[0].clientY - y0;
+    if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    go(dx < 0 ? visor.dataset.next : visor.dataset.prev);
+  }, { passive: true });
+</script>
+
+<style>
+  .visor {
+    min-height: 100vh;
+    background: var(--bg);
+  }
+
+  /* barra fija de arriba: volver, contador y cerrar */
+  .visor-bar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.9rem var(--gutter);
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+    font-size: var(--step--1);
+    view-transition-name: visor-bar;
+  }
+
+  .visor-bar a {
+    color: var(--text);
+    text-decoration: none;
+    font-variant-ligatures: none;
+  }
+
+  .visor-bar a:hover {
+    color: var(--accent);
+  }
+
+  .visor-count {
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .visor-count b {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .visor-x {
+    justify-self: end;
+  }
+
+  /* flechas a los costados, fijas a media altura */
+  .visor-arrow {
+    position: fixed;
+    top: 50%;
+    z-index: 10;
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    margin-top: -1.6rem;
+    border: 1px solid var(--text);
+    background: var(--bg);
+    color: var(--text);
+    font: 900 1.6rem/1 var(--font-display);
+    text-decoration: none;
+    transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+  }
+
+  .visor-arrow:hover,
+  .visor-arrow:focus-visible {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--c-white);
+    box-shadow: 4px 4px 0 var(--text);
+  }
+
+  .visor-prev {
+    left: clamp(0.75rem, 2vw, 2rem);
+    view-transition-name: visor-prev;
+  }
+
+  .visor-next {
+    right: clamp(0.75rem, 2vw, 2rem);
+    view-transition-name: visor-next;
+  }
+
+  .visor-body {
+    width: min(100% - 2 * var(--gutter) - 8rem, 1040px);
+    margin-inline: auto;
+    padding: clamp(2.5rem, 6vw, 5rem) 0 4rem;
+  }
+
+  .visor-kicker {
+    margin: 0 0 1rem;
+    font-size: var(--step--1);
+    color: var(--accent);
+  }
+
+  .visor-title {
+    font-size: clamp(2.6rem, 7vw, 6rem);
+    font-weight: 900;
+    line-height: 0.9;
+    margin: 0 0 1.25rem;
+    width: fit-content;
+  }
+
+  .visor-lead {
+    font-size: clamp(var(--step-1), 1.6vw, 1.5rem);
+    line-height: 1.45;
+    max-width: 40ch;
+    margin: 0 0 clamp(2rem, 4vw, 3rem);
+  }
+
+  .visor-body :global(.visor-cover) {
+    box-shadow: 8px 8px 0 var(--text);
+  }
+
+  .visor-grid {
+    display: grid;
+    grid-template-columns: minmax(14rem, 1fr) 2fr;
+    gap: clamp(2rem, 5vw, 4rem);
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  /* ficha: igual que la de Sobre mí, clave arriba y valor abajo */
+  .visor-ficha {
+    margin: 0;
+    border-top: 2px solid var(--text);
+    font-size: var(--step--1);
+    align-self: start;
+  }
+
+  .visor-ficha > div {
+    padding: 0.7rem 0;
+    border-bottom: 1px dashed var(--line);
+  }
+
+  .visor-ficha dt {
+    color: var(--muted);
+    margin-bottom: 0.2rem;
+  }
+
+  .visor-ficha dd {
+    margin: 0;
+  }
+
+  .visor-ficha ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .visor-ficha li {
+    border: 1px solid var(--text);
+    padding: 0.1rem 0.5rem;
+  }
+
+  .visor-ficha a {
+    color: var(--accent);
+  }
+
+  .visor-prose :global(h2) {
+    font-size: var(--step-2);
+    text-transform: none;
+    margin: 0 0 0.75rem;
+  }
+
+  .visor-prose :global(h2:not(:first-child)) {
+    margin-top: 2.25rem;
+  }
+
+  .visor-prose :global(p) {
+    margin: 0;
+    color: var(--muted);
+  }
+
+  /* abajo, por si se llega al final leyendo: anterior y siguiente con nombre */
+  .visor-foot {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: clamp(3rem, 6vw, 5rem);
+    border-top: 1px solid var(--line);
+    padding-top: 1.5rem;
+  }
+
+  .visor-foot a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .visor-foot .is-next {
+    text-align: right;
+  }
+
+  .visor-foot small {
+    color: var(--muted);
+    font-size: var(--step--1);
+    font-variant-ligatures: none;
+  }
+
+  .visor-foot span {
+    font: 800 var(--step-1) / 1.1 var(--font-display);
+  }
+
+  .visor-foot a:hover span {
+    color: var(--accent);
+  }
+
+  @media (max-width: 900px) {
+    .visor-body {
+      width: min(100% - 2 * var(--gutter), 1040px);
+      padding-bottom: 6.5rem;
+    }
+    .visor-grid {
+      grid-template-columns: 1fr;
+    }
+    /* en pantallas chicas las flechas bajan a las esquinas de abajo */
+    .visor-arrow {
+      top: auto;
+      bottom: 1rem;
+      margin-top: 0;
+    }
+  }
+</style>
