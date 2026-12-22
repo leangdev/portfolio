@@ -1,53 +1,48 @@
-# Portafolio - React + Vite
+# Portfolio
 
-Este proyecto es un portafolio personal desarrollado con React y Vite.
+Mi portfolio personal. Soy Leandro Gómez, desarrollador full stack.
 
-## Tecnologías utilizadas
+Está hecho con [Astro](https://astro.build), React y [GSAP](https://gsap.com). La lata de aerosol de la portada es un modelo 3D dibujado con caracteres ASCII, calculado en el momento.
 
-- **React**: Biblioteca para construir interfaces de usuario.
-- **Vite**: Herramienta de desarrollo rápida para proyectos frontend.
-- **Tailwind CSS**: Framework de estilos CSS utilitario.
-- **ESLint**: Linter para mantener la calidad del código.
+## Cómo correrlo
 
-## Instalación
+Hace falta Node y pnpm.
 
-```bash
-npm install
+```sh
+pnpm install
+pnpm dev
 ```
 
-## Scripts disponibles
+Queda andando en `http://localhost:4321`.
 
-- `npm run dev`: Ejecuta el servidor de desarrollo.
-- `npm run build`: Construye la aplicación para producción.
-- `npm run preview`: Previsualiza la aplicación construida.
-- `npm run lint`: Ejecuta ESLint para analizar el código.
+Para generar el sitio final en `dist/` y verlo antes de subirlo:
 
-## Autor
-
-Leandro Gómez ([sofowest](https://github.com/sofowest))
-
----
-Este portafolio es una muestra de mis habilidades y experiencia en desarrollo frontend moderno.
-
-- **React**: Biblioteca para construir interfaces de usuario.
-- **Vite**: Herramienta de desarrollo rápida para proyectos frontend.
-- **Tailwind CSS**: Framework de estilos CSS utilitario.
-- **@vitejs/plugin-react-swc**: Plugin oficial para integrar React con Vite usando SWC.
-- **ESLint**: Herramienta para el análisis de código y buenas prácticas.
-- **React DOM**: Paquete para renderizar componentes React en el DOM.
-
-## Instalación
-
-```bash
-npm install
+```sh
+pnpm build
+pnpm preview
 ```
 
-## Scripts disponibles
+## Agregar un proyecto
 
-- `npm run dev`: Ejecuta el servidor de desarrollo.
-- `npm run build`: Construye la aplicación para producción.
-- `npm run preview`: Previsualiza la aplicación construida.
-- `npm run lint`: Ejecuta ESLint para analizar el código.
+Cada proyecto es un archivo `.md` en `src/content/proyectos/`. El nombre del archivo es la dirección: `luz-y-vida.md` se ve en `/proyectos/luz-y-vida`.
 
----
-Este portafolio es una muestra de mis habilidades y experiencia en desarrollo frontend moderno.
+Lo más fácil es copiar uno que ya esté y cambiarle los datos. Algunos campos que conviene conocer:
+
+- `orden`: la posición en la lista. El número más bajo va primero.
+- `imagen`: la captura de la portada, guardada junto al `.md`. Es opcional.
+- `codigo`: 2 a 4 letras que se muestran en la portada si no hay imagen.
+- `ejemplo`: en `true` si es un proyecto de muestra y no uno real.
+
+La lista completa de campos está en `src/content.config.ts`.
+
+## Dónde está cada cosa
+
+- `src/pages/`: la página principal y la de cada proyecto
+- `src/components/`: las secciones del sitio
+- `src/content/proyectos/`: los textos y capturas de los proyectos
+- `src/lib/`: la lata ASCII, el efecto esténcil de los títulos y el orden de los proyectos
+- `src/styles/global.css`: colores, tipografías y estilos generales
+
+## Licencia
+
+El código se puede usar, modificar y compartir. Las imágenes propias no, salvo que me pidas permiso. El detalle está en [license.md](license.md).
